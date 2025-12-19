@@ -24,7 +24,7 @@ namespace Calculator
             {
                 if (t.Type == TxnType.Income)
                     income += t.Amount;
-                else
+                else if (t.Type == TxnType.Withdrawal)
                     withdrawal += t.Amount;
             }
 
@@ -41,6 +41,13 @@ namespace Calculator
             // Available(M) = max(0, Net(M) - Buffer)
             decimal val = res.Net - buffer;
             return val > 0 ? val : 0;
+        }
+
+        public static decimal GetMonthlyUsage(DateTime month, IEnumerable<CashTxn> transactions)
+        {
+             return transactions
+                .Where(t => t.Date.Year == month.Year && t.Date.Month == month.Month && t.Type == TxnType.RevolvingUsage)
+                .Sum(t => t.Amount);
         }
     }
 }

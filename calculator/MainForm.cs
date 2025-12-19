@@ -138,7 +138,7 @@ namespace Calculator
             int x1 = 10, x2 = 150;
             
             // Row 1: Balance
-            panelConfig.Controls.Add(new Label { Text = "Initial Balance:", Top = y + 3, Left = x1 });
+            panelConfig.Controls.Add(new Label { Text = "Initial Principal (Start):", Top = y + 3, Left = x1, Width = 130 });
             _numInitBal = new NumericUpDown { Top = y, Left = x2, Maximum = 10000000000, DecimalPlaces = 0, ThousandsSeparator = true, Width = 120 };
             panelConfig.Controls.Add(_numInitBal);
             
@@ -212,6 +212,7 @@ namespace Calculator
             _gridPayoff = new DataGridView { Dock = DockStyle.Fill, AutoGenerateColumns = false, ReadOnly = true, AllowUserToAddRows = false };
             _gridPayoff.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Month", DataPropertyName = "Month", Width = 80 });
             _gridPayoff.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Start Bal", DataPropertyName = "StartBalance", DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight } });
+            _gridPayoff.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "+ Usage", DataPropertyName = "NewUsage", DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight } });
             _gridPayoff.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Fee", DataPropertyName = "Fee", DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight } });
             _gridPayoff.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Planned", DataPropertyName = "PlannedPayment", DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight } });
             _gridPayoff.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Actual", DataPropertyName = "ActualPayment", DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight } });
@@ -274,7 +275,8 @@ namespace Calculator
 
             // Summary
             var result = CashflowService.CalculateMonth(_currentMonth, _appData.Transactions);
-            _lblSummary.Text = $"Income: {result.Income:N0}   Withdrawal: {result.Withdrawal:N0}   Net: {result.Net:N0}";
+            decimal usage = CashflowService.GetMonthlyUsage(_currentMonth, _appData.Transactions);
+            _lblSummary.Text = $"Income: {result.Income:N0}   Withdrawal: {result.Withdrawal:N0}   Net: {result.Net:N0}   (New Debt: {usage:N0})";
             
             // Check warnings for negative net? optional.
             if(result.Net < 0) _lblSummary.ForeColor = Color.Red;

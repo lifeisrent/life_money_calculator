@@ -6,7 +6,8 @@ namespace Calculator
     public enum TxnType
     {
         Income,
-        Withdrawal
+        Withdrawal,
+        RevolvingUsage
     }
 
     public class CashTxn
@@ -66,6 +67,7 @@ namespace Calculator
     {
         public string Month { get; set; } // YYYY-MM
         public decimal StartBalance { get; set; }
+        public decimal NewUsage { get; set; }
         public decimal Fee { get; set; }
         public decimal AvailableCash { get; set; } // Extra for visibility
         public decimal PlannedPayment { get; set; }

@@ -34,14 +34,20 @@ namespace Calculator
             {
                 monthCount++;
 
-                // 1. Calculate Fee
+                decimal startBalanceForRow = balance;
+                
+                // 1. Add New Usage
+                decimal newUsage = CashflowService.GetMonthlyUsage(currentMonth, transactions);
+                balance += newUsage;
+
+                // 2. Calculate Fee
                 decimal rawFee = balance * monthlyRate;
                 decimal fee = ApplyRounding(rawFee, config.RoundingRule);
 
-                // 2. Balance before payment
+                // 3. Balance before payment
                 decimal balanceBefore = balance + fee;
 
-                // 3. Determine Planned Payment
+                // 4. Determine Planned Payment
                 decimal planned = 0;
 
                 if (config.Mode == PaymentMode.Fixed)
@@ -73,10 +79,14 @@ namespace Calculator
                     }
                 }
 
-                // 4. Apply Payment
+                // 5. Apply Payment
                 decimal actual = Math.Min(planned, balanceBefore);
                 
-                // Track low payments
+                // Track low payments (if we are barely covering fee+usage or just fee?)
+                // Warning logic: if ActualPayment <= Fee. (Usage isn't fee, but it prevents principal drop).
+                // Principal reduction = ActualPayment - Fee. 
+                // If Principal Reduction < NewUsage, Debt grows.
+                // The prompt asked for specific warning "ActualPayment <= Fee". I'll stick to that.
                 if (actual <= fee && balanceBefore > 0)
                 {
                     lowPaymentCount++;
@@ -88,7 +98,8 @@ namespace Calculator
                 var row = new PayoffRow
                 {
                     Month = currentMonth.ToString("yyyy-MM"),
-                    StartBalance = balance,
+                    StartBalance = startBalanceForRow,
+                    NewUsage = newUsage,
                     Fee = fee,
                     PlannedPayment = planned,
                     ActualPayment = actual,
