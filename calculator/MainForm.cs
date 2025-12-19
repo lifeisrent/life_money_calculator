@@ -23,11 +23,14 @@ namespace Calculator
         private TextBox _txtName;
         private NumericUpDown _numAmount;
         private ComboBox _cmbType;
+        private ComboBox _cmbCategory; // New Control
         private Button _btnAdd;
         private Button _btnUpdate;
         private Button _btnDelete;
         private Button _btnClear;
         private DataGridView _gridTxn;
+        private SplitContainer _splitCashflow; // New layout
+        private PictureBox _chartBox; // New Chart
         private Label _lblSummary; // Income, Withdrawal, Net
 
         // UI Components - Tab 2
@@ -91,40 +94,146 @@ namespace Calculator
             panelTop.Controls.Add(btnPrev);
 
             var panelEntry = new Panel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(5) };
-            _dtpDate = new DateTimePicker { Width = 120, Format = DateTimePickerFormat.Short, Top = 15, Left = 10 };
-            _txtName = new TextBox { Width = 150, Top = 15, Left = 140, PlaceholderText = "Name" };
-            _numAmount = new NumericUpDown { Width = 100, Top = 15, Left = 300, Maximum = 1000000000, DecimalPlaces = 0, ThousandsSeparator = true };
-            _cmbType = new ComboBox { Width = 100, Top = 15, Left = 410, DropDownStyle = ComboBoxStyle.DropDownList };
+            _dtpDate = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Short, Top = 15, Left = 10 };
+            _txtName = new TextBox { Width = 140, Top = 15, Left = 130, PlaceholderText = "Name" };
+            _numAmount = new NumericUpDown { Width = 100, Top = 15, Left = 280, Maximum = 1000000000, DecimalPlaces = 0, ThousandsSeparator = true };
+            _cmbType = new ComboBox { Width = 100, Top = 15, Left = 390, DropDownStyle = ComboBoxStyle.DropDownList };
             _cmbType.DataSource = Enum.GetValues(typeof(TxnType));
+            
+            _cmbCategory = new ComboBox { Width = 110, Top = 15, Left = 500, DropDownStyle = ComboBoxStyle.DropDownList };
+            _cmbCategory.DataSource = Enum.GetValues(typeof(WithdrawalCategory));
+            _cmbCategory.Enabled = false; // Default off
 
-            _btnAdd = new Button { Text = "Add", Top = 14, Left = 520, Width = 60 };
-            _btnUpdate = new Button { Text = "Update", Top = 14, Left = 590, Width = 60, Enabled = false };
-            _btnDelete = new Button { Text = "Delete", Top = 14, Left = 660, Width = 60, Enabled = false };
-            _btnClear = new Button { Text = "Clear", Top = 14, Left = 730, Width = 60 };
+            _cmbType.SelectedIndexChanged += (s, e) => {
+                bool isWithdrawal = (TxnType)_cmbType.SelectedItem == TxnType.Withdrawal;
+                _cmbCategory.Enabled = isWithdrawal;
+                if (!isWithdrawal) _cmbCategory.SelectedIndex = 0; // Uncategorized
+            };
+
+            _btnAdd = new Button { Text = "Add", Top = 14, Left = 620, Width = 60 };
+            _btnUpdate = new Button { Text = "Update", Top = 14, Left = 690, Width = 60, Enabled = false };
+            _btnDelete = new Button { Text = "Delete", Top = 14, Left = 760, Width = 60, Enabled = false };
+            _btnClear = new Button { Text = "Clear", Top = 14, Left = 830, Width = 60 };
 
             _btnAdd.Click += BtnAdd_Click;
             _btnUpdate.Click += BtnUpdate_Click;
             _btnDelete.Click += BtnDelete_Click;
             _btnClear.Click += BtnClear_Click;
 
-            panelEntry.Controls.AddRange(new Control[] { _dtpDate, _txtName, _numAmount, _cmbType, _btnAdd, _btnUpdate, _btnDelete, _btnClear });
+            panelEntry.Controls.AddRange(new Control[] { _dtpDate, _txtName, _numAmount, _cmbType, _cmbCategory, _btnAdd, _btnUpdate, _btnDelete, _btnClear });
 
             var panelBottom = new Panel { Dock = DockStyle.Bottom, Height = 40, Padding = new Padding(5) };
             _lblSummary = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font(SystemFonts.DefaultFont, FontStyle.Bold) };
             panelBottom.Controls.Add(_lblSummary);
 
+            _splitCashflow = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 600 };
+
             _gridTxn = new DataGridView { Dock = DockStyle.Fill, AutoGenerateColumns = false, AllowUserToAddRows = false, SelectionMode = DataGridViewSelectionMode.FullRowSelect, MultiSelect = false, ReadOnly = true };
-            _gridTxn.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Date", DataPropertyName = "Date", Width = 100 });
-            _gridTxn.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Name", DataPropertyName = "Name", Width = 200 });
-            _gridTxn.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Type", DataPropertyName = "Type", Width = 100 });
-            _gridTxn.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Amount", DataPropertyName = "Amount", Width = 120, DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight } });
+            _gridTxn.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Date", DataPropertyName = "Date", Width = 90 });
+            _gridTxn.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Name", DataPropertyName = "Name", Width = 160 });
+            _gridTxn.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Type", DataPropertyName = "Type", Width = 90 });
+            _gridTxn.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Category", DataPropertyName = "Category", Width = 100 });
+            _gridTxn.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Amount", DataPropertyName = "Amount", Width = 100, DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight } });
             
             _gridTxn.SelectionChanged += GridTxn_SelectionChanged;
+            _splitCashflow.Panel1.Controls.Add(_gridTxn);
 
-            _tabCashflow.Controls.Add(_gridTxn);
+            _chartBox = new PictureBox { Dock = DockStyle.Fill, BackColor = Color.White };
+            _chartBox.Paint += ChartBox_Paint;
+            _chartBox.Resize += (s, e) => _chartBox.Invalidate();
+            _splitCashflow.Panel2.Controls.Add(_chartBox);
+
+            _tabCashflow.Controls.Add(_splitCashflow);
             _tabCashflow.Controls.Add(panelBottom);
             _tabCashflow.Controls.Add(panelEntry);
             _tabCashflow.Controls.Add(panelTop);
+        }
+
+        private void ChartBox_Paint(object sender, PaintEventArgs e)
+        {
+            if (_appData == null) return;
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            
+            var txs = _appData.Transactions
+                .Where(t => t.Date.Year == _currentMonth.Year && t.Date.Month == _currentMonth.Month && t.Type == TxnType.Withdrawal)
+                .ToList();
+            
+            decimal total = txs.Sum(t => t.Amount);
+            
+            int w = _chartBox.Width;
+            int h = _chartBox.Height;
+            int padding = 20;
+            int size = Math.Min(w, h) - (padding*2);
+            if (size <= 0) return;
+
+            Rectangle rect = new Rectangle((w - size)/2, (h - size)/2, size, size);
+
+            if (total == 0)
+            {
+                StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                g.DrawString("No Withdrawals", this.Font, Brushes.Gray, new RectangleF(0,0,w,h), sf);
+                return;
+            }
+
+            var categories = Enum.GetValues(typeof(WithdrawalCategory)).Cast<WithdrawalCategory>();
+            float startAngle = -90; // Start at top
+
+            // Color Palette
+            var colors = new Dictionary<WithdrawalCategory, Color>
+            {
+                { WithdrawalCategory.Food, Color.FromArgb(255, 107, 107) },
+                { WithdrawalCategory.Housing, Color.FromArgb(78, 205, 196) },
+                { WithdrawalCategory.Transportation, Color.FromArgb(255, 217, 61) },
+                { WithdrawalCategory.Leisure, Color.FromArgb(107, 203, 119) },
+                { WithdrawalCategory.Maintenance, Color.FromArgb(77, 150, 255) },
+                { WithdrawalCategory.Uncategorized, Color.LightGray }
+            };
+
+            foreach(var cat in categories)
+            {
+                decimal catTotal = txs.Where(t => t.Category == cat).Sum(t => t.Amount);
+                if (catTotal == 0) continue;
+                
+                float sweepAngle = (float)(catTotal / total) * 360f;
+                // Avoid gaps from float precision by drawing slightly more if needed, but standard fillPie is okay usually.
+                
+                Color c = colors.ContainsKey(cat) ? colors[cat] : Color.Gray;
+                using(Brush b = new SolidBrush(c))
+                {
+                    g.FillPie(b, rect, startAngle, sweepAngle);
+                }
+                startAngle += sweepAngle;
+            }
+
+            // Donut hole
+            int holeSize = (int)(size * 0.5);
+            Rectangle hole = new Rectangle(rect.X + (size-holeSize)/2, rect.Y + (size-holeSize)/2, holeSize, holeSize);
+            g.FillEllipse(new SolidBrush(_chartBox.BackColor), hole);
+            
+            // Draw Legend at the bottom or corner?
+            // Actually let's draw text inside or near the slices if possible, or just a simple list in the corner.
+            // Simple list Top-Left
+            int ly = 10;
+            foreach(var cat in categories)
+            {
+                decimal catTotal = txs.Where(t => t.Category == cat).Sum(t => t.Amount);
+                if (catTotal == 0) continue;
+                
+                Color c = colors.ContainsKey(cat) ? colors[cat] : Color.Gray;
+                int pct = (int)((catTotal / total) * 100);
+                
+                using(Brush b = new SolidBrush(c))
+                    g.FillRectangle(b, 5, ly, 15, 15);
+                
+                g.DrawString($"{cat} ({pct}%)", this.Font, Brushes.Black, 25, ly);
+                ly += 20;
+            }
+            
+            // Total Center
+            StringFormat cf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+            g.DrawString($"Total\n{total:N0}", new Font(this.Font, FontStyle.Bold), Brushes.Black, hole, cf);
+
         }
 
         private void InitializeRevolvingTab()
@@ -258,7 +367,6 @@ namespace Calculator
 
         private void RefreshCashflowGrid()
         {
-            ClearEntry();
             var txs = _appData.Transactions
                 .Where(t => t.Date.Year == _currentMonth.Year && t.Date.Month == _currentMonth.Month)
                 .OrderBy(t => t.Date)
@@ -281,6 +389,11 @@ namespace Calculator
             // Check warnings for negative net? optional.
             if(result.Net < 0) _lblSummary.ForeColor = Color.Red;
             else _lblSummary.ForeColor = Color.Black;
+
+            _chartBox?.Invalidate(); // Refresh chart
+            
+            // Clear selection triggered by DataSource update to keep "Add" mode active
+            ClearEntry();
         }
 
         private void GridTxn_SelectionChanged(object sender, EventArgs e)
@@ -295,6 +408,7 @@ namespace Calculator
                     _txtName.Text = txn.Name;
                     _numAmount.Value = txn.Amount;
                     _cmbType.SelectedItem = txn.Type;
+                    _cmbCategory.SelectedItem = txn.Category;
 
                     _btnAdd.Enabled = false;
                     _btnUpdate.Enabled = true;
@@ -310,7 +424,8 @@ namespace Calculator
                 Date = _dtpDate.Value,
                 Name = _txtName.Text,
                 Amount = _numAmount.Value,
-                Type = (TxnType)_cmbType.SelectedItem
+                Type = (TxnType)_cmbType.SelectedItem,
+                Category = (WithdrawalCategory)_cmbCategory.SelectedItem
             };
             _appData.Transactions.Add(txn);
             SaveAndRefresh();
@@ -326,6 +441,7 @@ namespace Calculator
                 txn.Name = _txtName.Text;
                 txn.Amount = _numAmount.Value;
                 txn.Type = (TxnType)_cmbType.SelectedItem;
+                txn.Category = (WithdrawalCategory)_cmbCategory.SelectedItem;
                 SaveAndRefresh();
             }
         }

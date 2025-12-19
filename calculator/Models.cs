@@ -10,6 +10,16 @@ namespace Calculator
         RevolvingUsage
     }
 
+    public enum WithdrawalCategory
+    {
+        Uncategorized,
+        Food,
+        Housing,
+        Transportation,
+        Leisure,
+        Maintenance
+    }
+
     public class CashTxn
     {
         public Guid Id { get; set; } = Guid.NewGuid();
@@ -17,6 +27,7 @@ namespace Calculator
         public string Name { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public TxnType Type { get; set; }
+        public WithdrawalCategory Category { get; set; } = WithdrawalCategory.Uncategorized;
     }
 
     public enum FeeRoundingRule
