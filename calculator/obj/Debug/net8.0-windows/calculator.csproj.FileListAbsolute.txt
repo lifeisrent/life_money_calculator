@@ -1,0 +1,14 @@
+C:\01.일\99.저장소\13.생존계산기\calculator\bin\Debug\net8.0-windows\calculator.exe
+C:\01.일\99.저장소\13.생존계산기\calculator\bin\Debug\net8.0-windows\calculator.deps.json
+C:\01.일\99.저장소\13.생존계산기\calculator\bin\Debug\net8.0-windows\calculator.runtimeconfig.json
+C:\01.일\99.저장소\13.생존계산기\calculator\bin\Debug\net8.0-windows\calculator.dll
+C:\01.일\99.저장소\13.생존계산기\calculator\bin\Debug\net8.0-windows\calculator.pdb
+C:\01.일\99.저장소\13.생존계산기\calculator\obj\Debug\net8.0-windows\calculator.GeneratedMSBuildEditorConfig.editorconfig
+C:\01.일\99.저장소\13.생존계산기\calculator\obj\Debug\net8.0-windows\calculator.AssemblyInfoInputs.cache
+C:\01.일\99.저장소\13.생존계산기\calculator\obj\Debug\net8.0-windows\calculator.AssemblyInfo.cs
+C:\01.일\99.저장소\13.생존계산기\calculator\obj\Debug\net8.0-windows\calculator.csproj.CoreCompileInputs.cache
+C:\01.일\99.저장소\13.생존계산기\calculator\obj\Debug\net8.0-windows\calculator.dll
+C:\01.일\99.저장소\13.생존계산기\calculator\obj\Debug\net8.0-windows\refint\calculator.dll
+C:\01.일\99.저장소\13.생존계산기\calculator\obj\Debug\net8.0-windows\calculator.pdb
+C:\01.일\99.저장소\13.생존계산기\calculator\obj\Debug\net8.0-windows\calculator.genruntimeconfig.cache
+C:\01.일\99.저장소\13.생존계산기\calculator\obj\Debug\net8.0-windows\ref\calculator.dll
